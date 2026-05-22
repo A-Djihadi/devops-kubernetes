@@ -1,0 +1,56 @@
+replicaCount:
+  api: 2
+  shell: 2
+  remote: 1
+
+image:
+  registry: ghcr.io
+  owner: a-djihadi
+  pullPolicy: Always
+
+  api:
+    repository: devops-spring-app
+    tag: "1.0.0"
+
+  shell:
+    repository: devops-angular-shell
+    tag: "1.0.0"
+
+  remote:
+    repository: devops-angular-remote
+    tag: "1.0.0"
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+ingress:
+  enabled: true
+  className: nginx
+  tlsEnabled: true
+  hosts:
+    app: app.djihadi.dev
+    api: api.djihadi.dev
+    remote: remote.djihadi.dev
+
+resources:
+  api:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  frontend:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+hpa:
+  enabled: true
+  api:
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70

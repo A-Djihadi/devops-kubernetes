@@ -1,0 +1,52 @@
+name: Deploy to Kubernetes
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environnement cible
+        required: true
+        default: staging
+        type: choice
+        options: [staging, production]
+      image_tag:
+        description: Tag des images à déployer
+        required: true
+        default: latest
+
+jobs:
+  deploy:
+    name: Helm deploy — ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v3
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: "3.14.0"
+
+      - name: Configure kubeconfig
+        run: echo "${{ secrets.KUBECONFIG }}" | base64 -d > kubeconfig.yml
+
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install devops-app ./helm/devops-app \
+            --namespace devops-app \
+            --create-namespace \
+            --kubeconfig kubeconfig.yml \
+            --set image.api.tag=${{ inputs.image_tag }} \
+            --set image.shell.tag=${{ inputs.image_tag }} \
+            --set image.remote.tag=${{ inputs.image_tag }} \
+            --wait --timeout 5m
+
+      - name: Vérification du déploiement
+        run: |
+          kubectl --kubeconfig kubeconfig.yml rollout status deployment/spring-api -n devops-app
+          kubectl --kubeconfig kubeconfig.yml rollout status deployment/angular-shell -n devops-app

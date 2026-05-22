@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: angular-shell
+  namespace: devops-app
+  labels:
+    app: angular-shell
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: angular-shell
+  template:
+    metadata:
+      labels:
+        app: angular-shell
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: angular-shell
+          image: ghcr.io/a-djihadi/devops-angular-shell:1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          env:
+            - name: API_BASE_URL
+              value: "https://api.djihadi.dev"
+            - name: REMOTE_APP_URL
+              value: "https://remote.djihadi.dev/remoteEntry.js"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: angular-remote
+  namespace: devops-app
+  labels:
+    app: angular-remote
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: angular-remote
+  template:
+    metadata:
+      labels:
+        app: angular-remote
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: angular-remote
+          image: ghcr.io/a-djihadi/devops-angular-remote:1.0.0
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
